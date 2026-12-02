@@ -1,0 +1,8 @@
+node_modules/
+build/
+coverage/
+.env
+.DS_Store
+Thumbs.db
+tmp-renders/
+*.log
