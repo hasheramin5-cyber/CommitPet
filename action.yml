@@ -1,0 +1,58 @@
+name: 'CommitPet'
+description: 'Generates an animated 2D pixel-art Tamagotchi SVG driven by your GitHub contribution activity.'
+author: 'CommitPet Contributors'
+branding:
+  icon: 'heart'
+  color: 'orange'
+
+inputs:
+  user_name:
+    description: 'GitHub username to fetch contributions for.'
+    required: false
+    default: ${{ github.repository_owner }}
+  github_token:
+    description: 'GitHub token for querying the GraphQL contributions API.'
+    required: false
+    default: ${{ github.token }}
+  species:
+    description: 'Pet species: cat, dragon, robot, or random (deterministic from username).'
+    required: false
+    default: 'random'
+  pet_name:
+    description: 'Custom name for your pet (defaults to a name derived from user_name).'
+    required: false
+    default: ''
+  theme:
+    description: 'Color theme: auto (prefers-color-scheme), light, or dark.'
+    required: false
+    default: 'auto'
+  timezone:
+    description: 'IANA timezone for daily streak and day/night mood (e.g. UTC, America/New_York).'
+    required: false
+    default: 'UTC'
+  svg_file_name:
+    description: 'Output SVG file path relative to repository root.'
+    required: false
+    default: 'commitpet.svg'
+  show_stats:
+    description: 'Whether to display full stats (XP, health, hunger, streak) in the HUD.'
+    required: false
+    default: 'true'
+
+outputs:
+  svg_path:
+    description: 'Path to the generated SVG file.'
+  species:
+    description: 'Resolved pet species (cat, dragon, or robot).'
+  stage:
+    description: 'Current evolution stage (egg, baby, child, teen, adult, legendary).'
+  mood:
+    description: 'Current pet mood.'
+  level:
+    description: 'Current pet level.'
+  streak:
+    description: 'Current contribution streak in days.'
+
+runs:
+  using: 'node20'
+  main: 'dist/index.js'
