@@ -58,17 +58,16 @@ on:
     # Runs daily at 00:15 UTC
     - cron: '15 0 * * *'
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths-ignore:
-      - 'commitpet.svg'
 
-permissions:
-  contents: write
+concurrency:
+  group: commitpet
+  cancel-in-progress: false
 
 jobs:
   update-pet:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -76,24 +75,14 @@ jobs:
       - name: Generate CommitPet SVG
         uses: CommitPet/CommitPet@v1
         with:
-          # Zero-config: defaults to repository_owner & github.token
           user_name: ${{ github.repository_owner }}
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          species: 'random'   # cat | dragon | robot | random
-          theme: 'auto'       # auto | light | dark
-          timezone: 'UTC'     # e.g. America/New_York, Europe/London, Asia/Tokyo
 
-      - name: Commit updated SVG if changed
+      - name: Commit and push generated SVG
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add commitpet.svg
-          if ! git diff --staged --quiet; then
-            git commit -m "chore: update CommitPet SVG"
-            git push
-          else
-            echo "No changes to commitpet.svg"
-          fi
+          git diff --cached --quiet || (git commit -m "Update CommitPet" && git pull --rebase origin main && git push)
 ```
 
 ---
@@ -136,8 +125,10 @@ See [docs/GAME_RULES.md](docs/GAME_RULES.md) for the exact formulas.
 
 ## Troubleshooting
 
+- **`rejected (fetch first)` when pushing `commitpet.svg`**:
+  This happens when two workflow runs overlap and push to `main` out of order. The `concurrency` block and `git pull --rebase origin main` in the workflow example prevent it.
 - **`403` / `Permission denied` when pushing `commitpet.svg`**:
-  Go to your repository **Settings &rarr; Actions &rarr; General &rarr; Workflow permissions**, select **Read and write permissions**, and save.
+  Go to your repository **Settings &rarr; Actions &rarr; General &rarr; Workflow permissions**, select **Read and write permissions**, and save (in addition to `permissions: contents: write` on the job).
 - **Private contributions aren't counted**:
   Enable **Include private contributions on my profile** in your GitHub Profile settings, or pass a Personal Access Token with `read:user` scope as `github_token`.
 - **My pet looks sleepy during the day**:

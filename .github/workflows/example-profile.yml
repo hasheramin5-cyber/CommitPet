@@ -5,17 +5,16 @@ on:
     # Runs daily at 00:15 UTC
     - cron: '15 0 * * *'
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths-ignore:
-      - 'commitpet.svg'
 
-permissions:
-  contents: write
+concurrency:
+  group: commitpet
+  cancel-in-progress: false
 
 jobs:
   update-pet:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -30,14 +29,9 @@ jobs:
           timezone: 'UTC'
           svg_file_name: 'commitpet.svg'
 
-      - name: Commit updated SVG if changed
+      - name: Commit and push generated SVG
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add commitpet.svg
-          if ! git diff --staged --quiet; then
-            git commit -m "chore: update CommitPet SVG"
-            git push
-          else
-            echo "No changes to commitpet.svg"
-          fi
+          git diff --cached --quiet || (git commit -m "Update CommitPet" && git pull --rebase origin main && git push)
